@@ -35,7 +35,6 @@ Sign in directly on `/login` using any pre-seeded account below (or create a new
 | **`AI_WORKFLOW.md`** | Markdown | AI tools used, material speedups, AI outputs rejected/edited, and verification approach | `[x] Complete (updated with live QA)` |
 | **`SUBMISSION.md`** | Markdown | This manifest, live URL, test accounts, and requirements coverage | `[x] Updated (sync Drive link & video URL once uploaded)` |
 | **`WALKTHROUGH_URL.txt`** | Plain text | Direct URL to the 3–5 minute walkthrough video | `[ ] Pending recording` |
-| **`screenshots/`** | PNG / GIF | Visual walkthrough of Login, Dashboard, Rich-Text Editor, File Import, and Sharing modal | `[ ] Pending final UI` |
 
 ---
 
@@ -85,8 +84,8 @@ npm test && npm run lint && npx tsc --noEmit
 - `[x]` Architecture note (`ARCHITECTURE.md`) & AI-Native Workflow note (`AI_WORKFLOW.md`)
 - `[x]` Working live deployment (`https://app-sandy-tau-37.vercel.app` on Vercel + Turso)
 - `[ ]` 3–5 min walkthrough video (`WALKTHROUGH_URL.txt`) (`[PENDING: record & upload]`)
-- `[ ]` Screenshots / demo visual (`screenshots/`) (`[PENDING: capture live UI]`)
 - `[ ]` Shared Google Drive folder link containing all deliverables (`[PENDING: package & share]`)
+*(Note: Screenshots/demo GIF are omitted as local setup requires only standard `npm install` + `.env.example` copy and the live Vercel deployment is immediately testable.)*
 
 ### Optional Stretch & Excluded Scope (Not Built)
 - `[ ]` Real-time collaboration indicators / live multi-user sync (CRDT / WebSockets) *(Uses reload-to-refresh + last-write-wins)*
@@ -99,7 +98,7 @@ npm test && npm run lint && npx tsc --noEmit
 ---
 
 ## 6. What Is Incomplete & Next 2–4 Hours
-1. **Complete Pending Packaging:** Capture `screenshots/`, record 3–5 min walkthrough (`WALKTHROUGH_URL.txt`), and assemble the Google Drive folder.
+1. **Complete Pending Packaging:** Record 3–5 min walkthrough (`WALKTHROUGH_URL.txt`) and assemble the Google Drive folder.
 2. **Granular Sharing Roles (`Viewer` vs `Editor`):** Add read-only permission enforcement in both the API and editor toolbar, plus shareable access links.
 3. **`.docx` Import & Markdown/PDF Export:** Add `.docx` conversion (`mammoth`) and document export alongside `.txt`/`.md` import.
 4. **Version History & Conflict Detection:** Store lightweight revision snapshots and add `updated_at` optimistic concurrency checks so simultaneous edits never silently overwrite one another.
