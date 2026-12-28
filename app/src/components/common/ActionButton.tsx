@@ -46,7 +46,7 @@ export function ActionButton({
       className={cn(fullWidth && "w-full", className)}
     >
       {isLoading && <Loader2 className="animate-spin" aria-hidden="true" />}
-      <span>{isLoading && loadingLabel ? loadingLabel : children}</span>
+      {isLoading && loadingLabel ? <span>{loadingLabel}</span> : children}
     </Button>
   );
 }
