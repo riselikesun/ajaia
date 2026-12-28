@@ -218,6 +218,10 @@ export async function updateDocumentForUser(
   const access = await buildDocumentDetail(database, docId, userId);
   if (access.status !== "ok") return access;
 
+  if (patch.title !== undefined && !access.data.isOwner) {
+    return { status: "forbidden" };
+  }
+
   const updates: Partial<typeof documents.$inferInsert> = {
     updatedAt: Date.now(),
   };

@@ -67,7 +67,8 @@ Three normalized tables keep ownership and sharing simple while leaving a clean 
 
 - **Session Integrity & Narrow DTOs:** JWTs carry only `sub` (user ID) and expiry; `dal.ts` queries only `{ id, name, email }`, guaranteeing `passwordHash` never reaches clients or API responses.
 - **Authorization Rules:**
-  - `GET` / `PATCH /api/documents/[id]`: Permitted only for `owner` or users in `document_shares`; returns `404` if missing, `403` otherwise.
+  - `GET /api/documents/[id]`: Permitted for `owner` or users in `document_shares`; returns `404` if missing, `403` otherwise.
+  - `PATCH /api/documents/[id]`: Content updates permitted for `owner` or shared collaborators; title renames are **owner-only** (`403` otherwise).
   - `DELETE /api/documents/[id]` and `POST` / `DELETE /api/documents/[id]/shares`: **Owner-only** (`403` for collaborators or non-shared users).
 - **XSS & Upload Sanitization:** Both `PATCH` updates and imported `.txt`/`.md` files pass through `sanitize-html` with a strict allowlist (`p, br, strong, b, em, i, u, h1, h2, h3, ul, ol, li`), stripping `<script>`, `<iframe>`, and inline event handlers. Uploads enforce non-empty content, `.txt`/`.md` extension checks, and a 1 MB size cap.
 

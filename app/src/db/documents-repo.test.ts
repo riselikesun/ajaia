@@ -79,14 +79,28 @@ describe("documents repository & ACL integration", () => {
       expect(bobRead.data.isOwner).toBe(false);
     }
 
+    // Bob can edit body with HTML sanitization, but cannot rename title, delete, or manage shares
+    const bobRename = await updateDocumentForUser(db, created.id, "user_bob", {
+      title: "Q4 Hiring Plan (Renamed)",
+    });
+    expect(bobRename).toEqual({ status: "forbidden" });
+
     const bobEdit = await updateDocumentForUser(db, created.id, "user_bob", {
-      title: "Q4 Hiring Plan (Updated)",
       contentHtml: '<p>Updated</p><script>alert("xss")</script>',
     });
     expect(bobEdit.status).toBe("ok");
     if (bobEdit.status === "ok") {
-      expect(bobEdit.data.title).toBe("Q4 Hiring Plan (Updated)");
+      expect(bobEdit.data.title).toBe("Q4 Hiring Plan");
       expect(bobEdit.data.contentHtml).toBe("<p>Updated</p>");
+    }
+
+    // Owner Alice can rename title
+    const aliceRename = await updateDocumentForUser(db, created.id, "user_alice", {
+      title: "Q4 Hiring Plan (Renamed)",
+    });
+    expect(aliceRename.status).toBe("ok");
+    if (aliceRename.status === "ok") {
+      expect(aliceRename.data.title).toBe("Q4 Hiring Plan (Renamed)");
     }
 
     expect(await deleteDocumentForUser(db, created.id, "user_bob")).toBe(
