@@ -113,5 +113,12 @@ describe("AuthContainer", () => {
       );
       expect(mockReplace).toHaveBeenCalledWith("/");
     });
+
+    // Next.js 16 <Activity> keeps mounted route state across navigations; verify inputs reset cleanly
+    expect(screen.getByText("Welcome back")).toBeTruthy();
+    expect((screen.getByLabelText(/Email/) as HTMLInputElement).value).toBe("");
+    expect(
+      (screen.getByLabelText(/^Password/) as HTMLInputElement).value
+    ).toBe("");
   });
 });

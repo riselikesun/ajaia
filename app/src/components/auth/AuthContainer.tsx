@@ -85,6 +85,12 @@ export function AuthContainer() {
         return;
       }
 
+      setActiveTab("signin");
+      setName("");
+      setEmail("");
+      setPassword("");
+      setFieldErrors({});
+      setBannerMessage(null);
       router.replace("/");
       router.refresh();
     } catch {
