@@ -1,39 +1,42 @@
 # AI-Native Workflow Note — Ajaia Full Stack Product Engineer Assessment
 
 **Candidate:** Suraj Sharma (`suraj@riselikesun.com`)  
-**Principle:** Use AI to accelerate planning, boilerplate, and test coverage—never outsource architecture, scope discipline, security boundaries, or verification.
+**Principle:** Drive AI as a high-speed engineering collaborator while keeping human ownership over scope, component architecture, security boundaries, and verification—never outsourcing engineering judgment.
 
 ---
 
 ## 1. AI Tools Used
-- **Antigravity (AI Coding Agent):** Used for requirements breakdown, strict MVP scoping, documentation drafting, and `[PENDING: update after build — full-stack TypeScript scaffolding, API validation, and test generation]`.
-- *(Optional)* `[PENDING: list any other tools used, e.g., Loom/browser inspection]`
+- **Antigravity (AI Coding Agent):** Used for requirement decomposition, vertical-slice planning, local Next.js 16 doc checks, Drizzle/JWT/API scaffolding, pure UI component extraction, and colocated Vitest suite authoring.
+- **Browser Subagent (Chrome DevTools):** Used to run live end-to-end verification against `http://localhost:3000` and audit HTTP status codes, redirects, hydration warnings, and console logs.
+- *(Optional)* `[PENDING: note Mac Screen Recorder / YouTube / Loom used for final walkthrough]`
 
 ---
 
 ## 2. Where AI Materially Sped Up Work
-1. **Ambiguity Triage & Scope Discipline:** Parsed the open-ended Google Docs prompt into mandatory deliverables vs. deferred features, catching deployment/persistence traps early (such as local SQLite state loss on serverless platforms).
-2. **Documentation & Deliverable Structure:** Generated tailored reviewer-ready skeletons (`status.md`, `SUBMISSION.md`, `AI_WORKFLOW.md`) aligned directly with evaluation criteria so packaging wouldn't get rushed at the end of the timebox.
-3. **Core App & Validation Scaffolding:** `[PENDING: populate with exact modules scaffolded once built—e.g., Drizzle schema, Tiptap toolbar, Zod route handlers]`
-4. **Automated Test Authoring:** `[PENDING: populate with exact Vitest specs generated and verified]`
+1. **Ambiguity Triage & Doc Alignment:** Parsed the open-ended Google Docs prompt into strict MVP slices vs. deferred features, and checked local Next.js 16.5.3 docs (`cacheComponents`, `route.md`, `authentication.md`) before writing route handlers or auth code.
+2. **Backend + Colocated Test Scaffolding:** Generated the Drizzle schema, idempotent startup seed, `documents-repo.ts`, Zod schemas, `sanitize-html` allowlist, `.txt`/`.md` importer, 9 API route handlers, and 30 colocated Vitest test files (**65 passing tests**).
+3. **Reusable UI Primitives & Views:** Accelerated building pure `common/` composites on top of `shadcn/ui` and matching component unit tests (`jsdom`).
 
 ---
 
-## 3. What AI-Generated Output I Changed or Rejected
+## 3. What AI-Generated Output I Changed, Challenged, or Rejected (Human Judgment)
+Throughout the build, whenever AI defaulted to unnecessary complexity, artificial demo patterns, or non-preferred structure, I intervened and redirected its defaults:
 
-| Stage | What AI Initially Proposed | Gap / Risk I Identified | Decision / Fix Applied |
+| Stage | What AI Initially Proposed | Gap / Issue I Identified | Human Decision / Fix Applied |
 | :--- | :--- | :--- | :--- |
-| **1. Initial Scoping** | Bundling `.docx` parsing, `Viewer`/`Editor` roles, `.md` export, and dashboard search into the first pass | Risked spending the 4-hour budget debugging edge cases before having a live, tested deployment | Rejected premature breadth; enforced a strict minimum viable product first and gated extras behind a post-deploy "if time permits" backlog |
-| **2. Submission Template** | Generic AI-evaluation placeholders (`API / LLM failure state`, `Raw LLM text / flat state`) | Mismatched a collaborative doc editor and risked leaving unverified claims in the doc | Rewrote the submission template around real document-editor failure modes (`400` upload validation, `403` access control, save errors) with explicit `[PENDING]` verification markers |
-| **3. Code / DB / UX Override** | `[PENDING: log real code change made during implementation]` | `[PENDING]` | `[PENDING]` |
-| **4. Edge-Case / Security Fix** | `[PENDING: log real validation/UX bug caught during testing]` | `[PENDING]` | `[PENDING]` |
+| **1. Scope Discipline** | Bundling `.docx` parsing, `Viewer`/`Editor` roles, `.md` export, and search into the initial MVP | Risked spending the 4-hour budget debugging edge cases before having a live, tested deploy | Rejected premature breadth; enforced a strict minimum viable product first (`.txt`/`.md` only, binary sharing) and gated extras behind a post-deploy backlog |
+| **2. Auth UX** | Building an artificial **Demo User Switcher** dropdown in the app header | Added non-product demo chrome when the prompt allowed a normal login flow with seeded credentials | Rejected the demo switcher; enforced standard `/login` + `/signup` + **Sign out** UX with pre-seeded `@riselikesun.com` accounts |
+| **3. UI Component & Prop Architecture** | Hand-rolling base primitives, mixing generic form layouts into containers, and building backend before UI sign-off | Hand-rolled primitives wasted time, and domain-named props (`disableLogin`) coupled UI to business logic | Switched base primitives to **`shadcn/ui`**, built UI components first for visual inspection, enforced strictly UI-only props (`disableButton`, `disableSubmitButton`), and separated pure views (`LoginView`) from zero-UI containers (`AuthContainer`) |
+| **4. Test Dependencies & Colocation** | Installing 8 Vitest dev packages (including `@vitejs/plugin-react`, `vite-tsconfig-paths`, `user-event`, `jest-dom`) and placing tests in a central `__tests__/` folder | `@vitejs/plugin-react@6` conflicted with `shadcn`'s `@babel/core@7`, extra packages weren't needed, and centralized tests hurt discoverability | Challenged the dependency list, trimmed to 4 essential packages (`vitest`, `jsdom`, `@testing-library/react`, `@types/node@24`), and required colocated `<File>.test.tsx` / `<File>.test.ts` files next to every module |
+| **5. Auth & Next.js Authorization Standards** | Custom 2-part HMAC-SHA256 cookie token initially, and evaluating `layout.tsx` / `proxy.ts` routing guards | Wanted industry-standard JWT format and Next.js-idiomatic security boundaries without overbuilding `proxy.ts` | Directed AI to adopt standard **`jose` HS256 stateless JWTs** and follow Next.js's official `authentication.md` DAL + narrow DTO pattern (`dal.ts` + per-page `requirePageUser()`), keeping `proxy.ts` out for a 2-page app |
+| **6. Process & Execution Guardrails** | Writing backend files ahead of explicit plan approval and adding `/api/documents/*` while on `feat/login` | Coding without an approved plan reduces review control over scope and branch hygiene | Enforced a strict *"plan artifact + approval first before coding"* rule and caught unrequested scope creep |
+| **7. Validation & Next.js 16 `<Activity>` Bugs** | `<form>` without `noValidate`, and assuming `/login` state clears on route navigation | Vitest caught HTML5 validation suppressing Zod inline errors; browser QA caught Next.js 16 `<Activity>` preserving `AuthContainer` inputs after Sign out | Added `noValidate` to `TabbedFormCard` and explicit state/tab reset in `AuthContainer` on auth success, verified via regression test + browser re-run |
+| **8. Dashboard, Editor & Deploy** | `[PENDING: log any overrides during remaining frontend/deploy phases]` | `[PENDING]` | `[PENDING]` |
 
 ---
 
 ## 4. How Correctness, UX Quality, and Reliability Were Verified
-*(Populate with exact commands and observed results once implementation and deployment are complete.)*
-
-- **Type Safety & Input Contracts:** `[PENDING: e.g., TypeScript strict check + Zod validation on API payloads and file uploads]`
-- **Automated Tests:** `[PENDING: exact test command and passing test count]`
-- **Authorization & Persistence Checks:** `[PENDING: verified 403/404 enforcement across Alice/Bob/Carol and persistence across browser refresh on the live URL]`
-- **UX & Error-State Walkthrough:** `[PENDING: verified empty states, invalid upload error banners, save status feedback, and rich-text formatting fidelity]`
+- **Static & Type Safety:** `eslint` (`npm run lint`) and `tsc --noEmit` verified with zero errors; Zod v4 schemas enforce runtime input boundaries on all auth, document, share, and upload APIs.
+- **Automated Tests (`npm test` / `vitest run`):** **30 test files / 65 tests passing** covering UI components (`jsdom`), password hashing, HS256 JWTs, DAL DTOs, HTML XSS sanitization, `.txt`/`.md` parsing/limits, SQLite `:memory:` repo ACL integration, and all 9 `/api/*` route handlers.
+- **Live Browser QA (Login Flow Verified):** Tested `http://localhost:3000` in Chrome across unauthenticated `/` → `/login` redirect, `401` invalid password alert, `alice@riselikesun.com` sign-in, refresh persistence, sign-out reset, and new account creation (`201`), with zero console/hydration errors.
+- **End-to-End Editor, Sharing, Import & Live Deploy QA:** `[PENDING: verify after Dashboard/Editor UIs and Vercel + Turso deployment]`
