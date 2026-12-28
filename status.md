@@ -63,11 +63,12 @@ Sign in at `/login` (or create a new account under **Create account**) to verify
 ### Working vs. Incomplete / Next Steps
 - **What is Working:**
   - Complete Backend + Persistence + Auth Layer (`schema.ts`, idempotent `seed.ts`, `session.ts`, `dal.ts`, `documents-repo.ts`, `importer.ts`, `sanitize.ts`, and all 9 `/api/*` routes).
-  - Feature 1 Auth Frontend (`/login` Sign in / Create account, Sign out + state reset) verified end-to-end in browser.
+  - Auth Frontend (`/login` Sign in / Create account, Sign out + state reset) verified end-to-end in Chrome.
   - Document Dashboard & File Import Frontend (`/`): **My Documents** vs. **Shared with me**, **New document**, **Import (`.txt` / `.md`)**, owner-only **Delete**, and empty-state onboarding.
-  - Automated Vitest Suite: **34 files / 73 tests passing**.
-- **What is Currently Pending (In Progress):**
-  - Rich-Text Editor UI + Container (`/docs/[id]`), Share Modal UI + Container, and live Vercel + Turso deployment.
+  - Rich-Text Editor (`/docs/[id]`) & Share Modal: Tiptap formatting (`B`, `I`, `U`, `Body`/`H1`–`H3`, bullet/numbered lists, `Undo`/`Redo`), debounced auto-save + `Cmd/Ctrl+S`, owner-only title renaming & `Share` management, and `AccessDeniedView` for unauthorized access.
+  - Automated Test Suite: **42 files / 91 tests passing**, plus `eslint` and `tsc --noEmit` with 0 errors.
+- **What is Currently Pending:**
+  - Live Turso + Vercel deployment, live smoke verification + screenshots, final URL/video sync, and 3–5 min walkthrough recording.
 - **What I Would Build Next (2–4 Hours Post-MVP):**
   1. Role-based sharing (`Viewer` vs `Editor` permissions) + shareable link tokens.
   2. `.docx` import (`mammoth`) + Markdown/PDF export and version snapshots.
@@ -99,7 +100,7 @@ npm run dev
 - **Tools:** Antigravity (AI Coding Agent) + Browser Subagent (Chrome DevTools E2E verification) + Vitest.
 - **High-Leverage Speedups:**
   1. **Next.js 16 Docs & Auth Alignment:** Checked local `cacheComponents` & `authentication.md` docs before coding, aligning on stateless `jose` JWT + `dal.ts` + `<Suspense>` boundaries.
-  2. **Backend + 65-Test Suite:** Scaffolded Drizzle schema, seed, repository ACLs, `.txt`/`.md` importer, 9 API routes, and 30 colocated test files in clean verified batches.
+  2. **Backend + 91-Test Suite:** Scaffolded Drizzle schema, seed, repository ACLs, `.txt`/`.md` importer, 9 API routes, hooks, pure UI views, containers, and 42 colocated test files in clean verified batches.
 
 ### What AI Output I Changed or Rejected (Human Judgment)
 | Area | What AI Initially Proposed | Gap / Issue Caught | Decision / Fix Applied |
@@ -110,17 +111,18 @@ npm run dev
 | **Testing & Guardrails** | 8 Vitest packages (causing `@babel/core` peer conflict), central `__tests__/`, and unapproved early edits | Dependency bloat/conflict, weaker test locality, and premature scope drift | Trimmed to 4 Vitest deps, enforced colocated `.test.tsx`/`.test.ts` files, and enforced strict plan-before-code checkpoints |
 | **Next.js 16 `<Activity>` & Form Bugs** | `<form>` without `noValidate` + un-reset login state | Vitest caught HTML5 validation hiding Zod errors; browser QA caught `<Activity>` retaining inputs after Sign out | Added `noValidate` to `TabbedFormCard` + explicit reset in `AuthContainer` on auth success |
 | **Dashboard UX & React 19 Effects** | Stacked `ActionButton` inner `<span>`, duplicate CTAs on empty state, and `useEffect` prop sync | Screenshot review caught button wrapping and duplicate empty-state actions; ESLint caught `set-state-in-effect` | Unwrapped `{children}` in `ActionButton`, surfaced CTAs cleanly in empty box until 1+ owned docs exist, and derived `visibleOwnedDocs` without `useEffect` |
+| **Editor Alignment & Collaborator Scope** | Centered `AccessDeniedView` header with Flexbox `items-center`, allowed shared users to rename titles, and showed a read-only `Share` button | Screenshot caught left-aligned shield badge (`CardHeader` is CSS Grid), and collaborator test flagged non-owners renaming docs & seeing `Share` | Added `justify-items-center` + `mx-auto` on `AccessDeniedView`; locked title renaming to owners (`403` + disabled input + omitted `title` from collaborator autosave); hid `Share` button & modal for non-owners |
 
 ---
 
 ## 6. Verification & QA Evidence
 - **Automated / Build Checks:**
-  - `npm test` (`vitest run`) → **34 passed (34 files), 73 passed (73 tests)**
+  - `npm test` (`vitest run`) → **42 passed (42 files), 91 passed (91 tests)**
   - `npm run lint` (`eslint`) → **passed (0 errors)**
   - `npx tsc --noEmit` → **passed (0 errors)**
-- **Manual Flows Verified:**
-  - [x] **Login, Signup, Sign out & Session Persistence (Local):** Verified on `http://localhost:3000` (unauthenticated `/` → `/login`, `401` invalid login banner, `alice@riselikesun.com` sign-in, refresh persistence, signup + sign-out state reset).
-  - [ ] **Create, Format, Save & Reopen:** `[PENDING: Dashboard & Editor UI]`
-  - [ ] **File Import Validation:** `[PENDING: Dashboard Import UI]`
-  - [ ] **Sharing & Access Control (UI):** `[PENDING: Share Modal UI; API & DB integration tests already verified]`
+- **Manual Flows Verified (Local `http://localhost:3000`):**
+  - [x] **Login, Signup, Sign out & Session Persistence:** Verified unauthenticated `/` → `/login`, `401` invalid login banner, `alice@riselikesun.com` sign-in, refresh persistence, signup + sign-out state reset.
+  - [x] **Create, Format, Save & Reopen:** Verified `POST /api/documents`, Tiptap formatting (`H1`, Bold, Italic, Underline, Bulleted List, Undo/Redo), debounced save (`PATCH` `200`), and hard-reload persistence.
+  - [x] **File Import Validation:** Verified `.md` import (`README.md` via `POST /api/documents/import` -> `201`) opening rendered rich text in the editor and persisting across reload.
+  - [x] **Sharing & Access Control:** Verified invalid shares (`400`/`404`), sharing with `bob@riselikesun.com` (`201`), collaborator editing (`200`), unauthorized denial (`carol@riselikesun.com`), and revocation (`DELETE` -> `200`); subsequent owner-only title-rename guard (`403`) & hidden collaborator `Share` button verified via API/UI tests.
   - [ ] **Live Deployment Verification:** `[PENDING: Turso + Vercel]`
