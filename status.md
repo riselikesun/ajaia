@@ -63,10 +63,11 @@ Sign in at `/login` (or create a new account under **Create account**) to verify
 ### Working vs. Incomplete / Next Steps
 - **What is Working:**
   - Complete Backend + Persistence + Auth Layer (`schema.ts`, idempotent `seed.ts`, `session.ts`, `dal.ts`, `documents-repo.ts`, `importer.ts`, `sanitize.ts`, and all 9 `/api/*` routes).
-  - Feature 1 Frontend (`/login` Sign in / Create account, protected `/`, Sign out + state reset) verified end-to-end in browser.
-  - Automated Vitest Suite: **30 files / 65 tests passing**.
+  - Feature 1 Auth Frontend (`/login` Sign in / Create account, Sign out + state reset) verified end-to-end in browser.
+  - Document Dashboard & File Import Frontend (`/`): **My Documents** vs. **Shared with me**, **New document**, **Import (`.txt` / `.md`)**, owner-only **Delete**, and empty-state onboarding.
+  - Automated Vitest Suite: **34 files / 73 tests passing**.
 - **What is Currently Pending (In Progress):**
-  - Dashboard UI + Container (`/`), Rich-Text Editor UI + Container (`/docs/[id]`), Share Modal UI + Container, File Import UI, and live Vercel + Turso deployment.
+  - Rich-Text Editor UI + Container (`/docs/[id]`), Share Modal UI + Container, and live Vercel + Turso deployment.
 - **What I Would Build Next (2–4 Hours Post-MVP):**
   1. Role-based sharing (`Viewer` vs `Editor` permissions) + shareable link tokens.
   2. `.docx` import (`mammoth`) + Markdown/PDF export and version snapshots.
@@ -108,12 +109,13 @@ npm run dev
 | **UI Architecture & `shadcn/ui`** | Hand-rolled primitives, generic form layouts inside containers, and domain-named UI props | Wasted time reimplementing primitives and coupled UI to business logic | Switched base primitives to `shadcn/ui`, built pure UI views first (`disableButton`, zero business logic), and kept containers free of UI JSX |
 | **Testing & Guardrails** | 8 Vitest packages (causing `@babel/core` peer conflict), central `__tests__/`, and unapproved early edits | Dependency bloat/conflict, weaker test locality, and premature scope drift | Trimmed to 4 Vitest deps, enforced colocated `.test.tsx`/`.test.ts` files, and enforced strict plan-before-code checkpoints |
 | **Next.js 16 `<Activity>` & Form Bugs** | `<form>` without `noValidate` + un-reset login state | Vitest caught HTML5 validation hiding Zod errors; browser QA caught `<Activity>` retaining inputs after Sign out | Added `noValidate` to `TabbedFormCard` + explicit reset in `AuthContainer` on auth success |
+| **Dashboard UX & React 19 Effects** | Stacked `ActionButton` inner `<span>`, duplicate CTAs on empty state, and `useEffect` prop sync | Screenshot review caught button wrapping and duplicate empty-state actions; ESLint caught `set-state-in-effect` | Unwrapped `{children}` in `ActionButton`, surfaced CTAs cleanly in empty box until 1+ owned docs exist, and derived `visibleOwnedDocs` without `useEffect` |
 
 ---
 
 ## 6. Verification & QA Evidence
 - **Automated / Build Checks:**
-  - `npm test` (`vitest run`) → **30 passed (30 files), 65 passed (65 tests)**
+  - `npm test` (`vitest run`) → **34 passed (34 files), 73 passed (73 tests)**
   - `npm run lint` (`eslint`) → **passed (0 errors)**
   - `npx tsc --noEmit` → **passed (0 errors)**
 - **Manual Flows Verified:**

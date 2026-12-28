@@ -14,8 +14,8 @@
 
 ## 2. Where AI Materially Sped Up Work
 1. **Ambiguity Triage & Doc Alignment:** Parsed the open-ended Google Docs prompt into strict MVP slices vs. deferred features, and checked local Next.js 16.5.3 docs (`cacheComponents`, `route.md`, `authentication.md`) before writing route handlers or auth code.
-2. **Backend + Colocated Test Scaffolding:** Generated the Drizzle schema, idempotent startup seed, `documents-repo.ts`, Zod schemas, `sanitize-html` allowlist, `.txt`/`.md` importer, 9 API route handlers, and 30 colocated Vitest test files (**65 passing tests**).
-3. **Reusable UI Primitives & Views:** Accelerated building pure `common/` composites on top of `shadcn/ui` and matching component unit tests (`jsdom`).
+2. **Backend + Colocated Test Scaffolding:** Generated the Drizzle schema, idempotent startup seed, `documents-repo.ts`, Zod schemas, `sanitize-html` allowlist, `.txt`/`.md` importer, 9 API route handlers, and 34 colocated Vitest test files (**73 passing tests**).
+3. **Reusable UI Primitives & Views:** Accelerated building pure `common/` composites on top of `shadcn/ui`, `useAsyncAction`, and pure feature views (`LoginView`, `DashboardView`) decoupled from container state.
 
 ---
 
@@ -31,12 +31,13 @@ Throughout the build, whenever AI defaulted to unnecessary complexity, artificia
 | **5. Auth & Next.js Authorization Standards** | Custom 2-part HMAC-SHA256 cookie token initially, and evaluating `layout.tsx` / `proxy.ts` routing guards | Wanted industry-standard JWT format and Next.js-idiomatic security boundaries without overbuilding `proxy.ts` | Directed AI to adopt standard **`jose` HS256 stateless JWTs** and follow Next.js's official `authentication.md` DAL + narrow DTO pattern (`dal.ts` + per-page `requirePageUser()`), keeping `proxy.ts` out for a 2-page app |
 | **6. Process & Execution Guardrails** | Writing backend files ahead of explicit plan approval and adding `/api/documents/*` while on `feat/login` | Coding without an approved plan reduces review control over scope and branch hygiene | Enforced a strict *"plan artifact + approval first before coding"* rule and caught unrequested scope creep |
 | **7. Validation & Next.js 16 `<Activity>` Bugs** | `<form>` without `noValidate`, and assuming `/login` state clears on route navigation | Vitest caught HTML5 validation suppressing Zod inline errors; browser QA caught Next.js 16 `<Activity>` preserving `AuthContainer` inputs after Sign out | Added `noValidate` to `TabbedFormCard` and explicit state/tab reset in `AuthContainer` on auth success, verified via regression test + browser re-run |
-| **8. Dashboard, Editor & Deploy** | `[PENDING: log any overrides during remaining frontend/deploy phases]` | `[PENDING]` | `[PENDING]` |
+| **8. Dashboard UX, Button Layout & React 19 Effects** | Wrapped `ActionButton` children in an inline `<span>`, duplicated `"Documents"` / `"My Documents"` + top-right buttons on empty state, and synced SSR props via `useEffect` | Screenshot review caught stacked button icons and duplicate empty-state CTAs; ESLint flagged `react-hooks/set-state-in-effect` cascading renders | Unwrapped `{children}` inside `ActionButton`, renamed top header to `Workspace`, moved CTAs into the empty state until 1+ owned docs exist, and replaced `useEffect` with derived `visibleOwnedDocs` |
+| **9. Editor, Sharing UI & Deploy** | `[PENDING: log any overrides during Editor / Share Modal / Deploy phases]` | `[PENDING]` | `[PENDING]` |
 
 ---
 
 ## 4. How Correctness, UX Quality, and Reliability Were Verified
 - **Static & Type Safety:** `eslint` (`npm run lint`) and `tsc --noEmit` verified with zero errors; Zod v4 schemas enforce runtime input boundaries on all auth, document, share, and upload APIs.
-- **Automated Tests (`npm test` / `vitest run`):** **30 test files / 65 tests passing** covering UI components (`jsdom`), password hashing, HS256 JWTs, DAL DTOs, HTML XSS sanitization, `.txt`/`.md` parsing/limits, SQLite `:memory:` repo ACL integration, and all 9 `/api/*` route handlers.
+- **Automated Tests (`npm test` / `vitest run`):** **34 test files / 73 tests passing** covering UI components (`jsdom`), `useAsyncAction`, `AuthContainer`, `DashboardContainer`, password hashing, HS256 JWTs, DAL DTOs, HTML XSS sanitization, `.txt`/`.md` parsing/limits, SQLite `:memory:` repo ACL integration, and all 9 `/api/*` route handlers.
 - **Live Browser QA (Login Flow Verified):** Tested `http://localhost:3000` in Chrome across unauthenticated `/` → `/login` redirect, `401` invalid password alert, `alice@riselikesun.com` sign-in, refresh persistence, sign-out reset, and new account creation (`201`), with zero console/hydration errors.
 - **End-to-End Editor, Sharing, Import & Live Deploy QA:** `[PENDING: verify after Dashboard/Editor UIs and Vercel + Turso deployment]`
