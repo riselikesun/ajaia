@@ -20,7 +20,7 @@ describe("GET, PATCH, DELETE /api/documents/[id]", () => {
         .status
     ).toBe(401);
 
-    await loginAsSeededUser("alice@ajaia.demo");
+    await loginAsSeededUser("alice@riselikesun.com");
     expect(
       (await GET(new Request("http://localhost"), ctx("doc_missing"))).status
     ).toBe(404);
@@ -28,7 +28,7 @@ describe("GET, PATCH, DELETE /api/documents/[id]", () => {
 
   it("enforces owner vs collaborator vs unauthorized access", async () => {
     // Carol is not shared on Alice's doc_launch_brief
-    await loginAsSeededUser("carol@ajaia.demo");
+    await loginAsSeededUser("carol@riselikesun.com");
     expect(
       (await GET(new Request("http://localhost"), ctx("doc_launch_brief")))
         .status
@@ -43,7 +43,7 @@ describe("GET, PATCH, DELETE /api/documents/[id]", () => {
     ).toBe(403);
 
     // Bob is shared collaborator -> can GET and PATCH (sanitized), cannot DELETE
-    await loginAsSeededUser("bob@ajaia.demo");
+    await loginAsSeededUser("bob@riselikesun.com");
     const bobGet = await GET(
       new Request("http://localhost"),
       ctx("doc_launch_brief")
@@ -76,7 +76,7 @@ describe("GET, PATCH, DELETE /api/documents/[id]", () => {
     expect(bobDelete.status).toBe(403);
 
     // Alice is owner -> can DELETE
-    await loginAsSeededUser("alice@ajaia.demo");
+    await loginAsSeededUser("alice@riselikesun.com");
     const aliceDelete = await DELETE(
       new Request("http://localhost", { method: "DELETE" }),
       ctx("doc_launch_brief")

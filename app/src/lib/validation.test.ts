@@ -12,12 +12,12 @@ import {
 describe("validation schemas", () => {
   it("normalizes emails and validates login and signup payloads", () => {
     const login = loginSchema.safeParse({
-      email: "  Alice@Ajaia.DEMO ",
+      email: "  Alice@riselikesun.com ",
       password: "password123",
     });
     expect(login.success).toBe(true);
     if (login.success) {
-      expect(login.data.email).toBe("alice@ajaia.demo");
+      expect(login.data.email).toBe("alice@riselikesun.com");
     }
 
     const badSignup = signupSchema.safeParse({
@@ -42,7 +42,7 @@ describe("validation schemas", () => {
     ).toBe(true);
 
     expect(
-      shareDocSchema.safeParse({ email: "bob@ajaia.demo" }).success
+      shareDocSchema.safeParse({ email: "bob@riselikesun.com" }).success
     ).toBe(true);
     expect(shareDocSchema.safeParse({ email: "invalid" }).success).toBe(false);
   });

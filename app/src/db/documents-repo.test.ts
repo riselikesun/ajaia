@@ -53,10 +53,10 @@ describe("documents repository & ACL integration", () => {
 
     // Self-share and missing user validations
     expect(
-      await addShareByEmail(db, created.id, "user_alice", "alice@ajaia.demo")
+      await addShareByEmail(db, created.id, "user_alice", "alice@riselikesun.com")
     ).toEqual({ status: "cannot_share_with_self" });
     expect(
-      await addShareByEmail(db, created.id, "user_alice", "nobody@ajaia.demo")
+      await addShareByEmail(db, created.id, "user_alice", "nobody@riselikesun.com")
     ).toEqual({ status: "target_not_found" });
 
     // Owner shares with Bob (idempotent)
@@ -64,11 +64,11 @@ describe("documents repository & ACL integration", () => {
       db,
       created.id,
       "user_alice",
-      "BOB@ajaia.demo"
+      "BOB@riselikesun.com"
     );
     expect(shareRes.status).toBe("ok");
     expect(
-      (await addShareByEmail(db, created.id, "user_alice", "bob@ajaia.demo"))
+      (await addShareByEmail(db, created.id, "user_alice", "bob@riselikesun.com"))
         .status
     ).toBe("ok");
 
@@ -93,7 +93,7 @@ describe("documents repository & ACL integration", () => {
       "forbidden"
     );
     expect(
-      await addShareByEmail(db, created.id, "user_bob", "carol@ajaia.demo")
+      await addShareByEmail(db, created.id, "user_bob", "carol@riselikesun.com")
     ).toEqual({ status: "forbidden" });
 
     // Carol remains blocked

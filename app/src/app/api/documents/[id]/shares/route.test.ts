@@ -17,20 +17,20 @@ describe("POST /api/documents/[id]/shares", () => {
 
   it("allows owner to share by email and blocks non-owners, self-share, and unknown targets", async () => {
     // Collaborator Bob cannot share Alice's doc
-    await loginAsSeededUser("bob@ajaia.demo");
+    await loginAsSeededUser("bob@riselikesun.com");
     const bobShare = await POST(
-      jsonRequest("http://localhost", "POST", { email: "carol@ajaia.demo" }),
+      jsonRequest("http://localhost", "POST", { email: "carol@riselikesun.com" }),
       ctx("doc_launch_brief")
     );
     expect(bobShare.status).toBe(403);
 
     // Owner Alice validations + successful share with Carol
-    await loginAsSeededUser("alice@ajaia.demo");
+    await loginAsSeededUser("alice@riselikesun.com");
 
     expect(
       (
         await POST(
-          jsonRequest("http://localhost", "POST", { email: "alice@ajaia.demo" }),
+          jsonRequest("http://localhost", "POST", { email: "alice@riselikesun.com" }),
           ctx("doc_launch_brief")
         )
       ).status
@@ -39,22 +39,22 @@ describe("POST /api/documents/[id]/shares", () => {
     expect(
       (
         await POST(
-          jsonRequest("http://localhost", "POST", { email: "ghost@ajaia.demo" }),
+          jsonRequest("http://localhost", "POST", { email: "ghost@riselikesun.com" }),
           ctx("doc_launch_brief")
         )
       ).status
     ).toBe(404);
 
     const shareRes = await POST(
-      jsonRequest("http://localhost", "POST", { email: "carol@ajaia.demo" }),
+      jsonRequest("http://localhost", "POST", { email: "carol@riselikesun.com" }),
       ctx("doc_launch_brief")
     );
     expect(shareRes.status).toBe(201);
     const shareJson = await shareRes.json();
-    expect(shareJson.user.email).toBe("carol@ajaia.demo");
+    expect(shareJson.user.email).toBe("carol@riselikesun.com");
 
     // Carol can now read the shared document
-    await loginAsSeededUser("carol@ajaia.demo");
+    await loginAsSeededUser("carol@riselikesun.com");
     const carolGet = await getDocument(
       new Request("http://localhost"),
       ctx("doc_launch_brief")

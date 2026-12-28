@@ -36,17 +36,17 @@ const SEEDED_USERS = [
   {
     id: "user_alice",
     name: "Alice Chen",
-    email: "alice@ajaia.demo",
+    email: "alice@riselikesun.com",
   },
   {
     id: "user_bob",
     name: "Bob Patel",
-    email: "bob@ajaia.demo",
+    email: "bob@riselikesun.com",
   },
   {
     id: "user_carol",
     name: "Carol Kim",
-    email: "carol@ajaia.demo",
+    email: "carol@riselikesun.com",
   },
 ] as const;
 

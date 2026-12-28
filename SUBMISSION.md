@@ -18,9 +18,9 @@ No registration or email verification required. Use the in-app **Demo User Switc
 
 | Account | Name | Email | Suggested Reviewer Flow |
 | :--- | :--- | :--- | :--- |
-| **User 1 (Owner)** | Alice Chen | `alice@ajaia.demo` | Create/edit docs, import `.txt`/`.md`, share a doc with Bob |
-| **User 2 (Collaborator)** | Bob Patel | `bob@ajaia.demo` | Verify shared doc appears under **Shared with me**, open & edit |
-| **User 3 (Unauthorized Check)** | Carol Kim | `carol@ajaia.demo` | Verify unshared docs are hidden and direct URL/API access is denied (`403`) |
+| **User 1 (Owner)** | Alice Chen | `alice@riselikesun.com` | Create/edit docs, import `.txt`/`.md`, share a doc with Bob |
+| **User 2 (Collaborator)** | Bob Patel | `bob@riselikesun.com` | Verify shared doc appears under **Shared with me**, open & edit |
+| **User 3 (Unauthorized Check)** | Carol Kim | `carol@riselikesun.com` | Verify unshared docs are hidden and direct URL/API access is denied (`403`) |
 
 ---
 

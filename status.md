@@ -16,9 +16,9 @@
 
 ### Reviewer Test Accounts (Seeded Demo Users)
 No signup required — use the in-app **Demo User Switcher** in the header (or sign-in selector) to verify ownership and sharing across users:
-- **Owner / User 1:** `alice@ajaia.demo` (Alice Chen)
-- **Collaborator / User 2:** `bob@ajaia.demo` (Bob Patel)
-- **Third User (Non-shared Negative Test):** `carol@ajaia.demo` (Carol Kim)
+- **Owner / User 1:** `alice@riselikesun.com` (Alice Chen)
+- **Collaborator / User 2:** `bob@riselikesun.com` (Bob Patel)
+- **Third User (Non-shared Negative Test):** `carol@riselikesun.com` (Carol Kim)
 
 ---
 

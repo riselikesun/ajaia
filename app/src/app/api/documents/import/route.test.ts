@@ -30,7 +30,7 @@ describe("POST /api/documents/import", () => {
   });
 
   it("imports valid .md and .txt files into sanitized editable documents", async () => {
-    await loginAsSeededUser("alice@ajaia.demo");
+    await loginAsSeededUser("alice@riselikesun.com");
 
     const mdFile = new File(
       ["# Design Spec\n\n- **Bold** item\n<script>xss()</script>"],
@@ -56,7 +56,7 @@ describe("POST /api/documents/import", () => {
   });
 
   it("rejects missing, unsupported, empty, and oversized files with 400", async () => {
-    await loginAsSeededUser("alice@ajaia.demo");
+    await loginAsSeededUser("alice@riselikesun.com");
 
     expect((await POST(uploadRequest())).status).toBe(400);
 

@@ -8,7 +8,7 @@ describe("AccountBadgeAction", () => {
     render(
       <AccountBadgeAction
         primaryLabel="Alice Chen"
-        secondaryLabel="alice@ajaia.demo"
+        secondaryLabel="alice@riselikesun.com"
         actionLabel="Sign out"
         onActionClick={onActionClick}
       />
@@ -16,7 +16,7 @@ describe("AccountBadgeAction", () => {
 
     expect(screen.getByText("AC")).toBeTruthy();
     expect(screen.getByText("Alice Chen")).toBeTruthy();
-    expect(screen.getByText("alice@ajaia.demo")).toBeTruthy();
+    expect(screen.getByText("alice@riselikesun.com")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
     expect(onActionClick).toHaveBeenCalledTimes(1);

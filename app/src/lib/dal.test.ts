@@ -13,7 +13,7 @@ describe("DAL user DTO lookup", () => {
     expect(user).toEqual({
       id: "user_alice",
       name: "Alice Chen",
-      email: "alice@ajaia.demo",
+      email: "alice@riselikesun.com",
     });
     expect("passwordHash" in (user as unknown as Record<string, unknown>)).toBe(
       false

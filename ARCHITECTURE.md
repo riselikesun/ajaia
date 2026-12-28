@@ -8,7 +8,7 @@
 ## 1. What I Prioritized and Why
 
 1. **Coherent Core Writing Loop First:** Document creation, inline renaming, rich-text formatting (`Bold`, `Italic`, `Underline`, `H1`/`H2`/`Body`, bulleted and numbered lists), explicit + debounced auto-save, and reopen persistence.
-2. **Real Server-Enforced Access Control with Zero Reviewer Friction:** Instead of spending 60+ minutes on OAuth/registration boilerplate, the app uses pre-seeded accounts (`alice@ajaia.demo`, `bob@ajaia.demo`, `carol@ajaia.demo`), signed `HttpOnly` cookie sessions, and a 1-click user switcher so reviewers can immediately verify **Owned** vs. **Shared with me** boundaries and `403` enforcement.
+2. **Real Server-Enforced Access Control with Zero Reviewer Friction:** Instead of spending 60+ minutes on OAuth/registration boilerplate, the app uses pre-seeded accounts (`alice@riselikesun.com`, `bob@riselikesun.com`, `carol@riselikesun.com`), signed `HttpOnly` cookie sessions, and a 1-click user switcher so reviewers can immediately verify **Owned** vs. **Shared with me** boundaries and `403` enforcement.
 3. **Product-Relevant File Import with Strict Guards:** Converting `.txt` and `.md` uploads directly into sanitized editable documents fits the core product loop cleanly while keeping the parsing and validation surface small and testable.
 4. **Deployment Persistence over Ephemeral Local State:** Designed around a single-codebase full-stack Next.js app backed by an external persistent database in production (never relying on ephemeral serverless disk writes).
 

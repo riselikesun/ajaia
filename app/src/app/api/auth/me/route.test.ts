@@ -15,14 +15,14 @@ describe("GET /api/auth/me", () => {
     const unauth = await GET();
     expect(unauth.status).toBe(401);
 
-    await loginAsSeededUser("bob@ajaia.demo");
+    await loginAsSeededUser("bob@riselikesun.com");
     const authed = await GET();
     expect(authed.status).toBe(200);
     const json = await authed.json();
     expect(json.user).toEqual({
       id: "user_bob",
       name: "Bob Patel",
-      email: "bob@ajaia.demo",
+      email: "bob@riselikesun.com",
     });
   });
 });

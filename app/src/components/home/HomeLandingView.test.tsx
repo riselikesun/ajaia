@@ -9,7 +9,7 @@ describe("HomeLandingView", () => {
     render(
       <HomeLandingView
         primaryAccountLabel="Alice Chen"
-        secondaryAccountLabel="alice@ajaia.demo"
+        secondaryAccountLabel="alice@riselikesun.com"
         headerActionLabel="Sign out"
         onHeaderActionClick={onHeaderActionClick}
         panelHeading="Workspace Ready"
@@ -22,7 +22,7 @@ describe("HomeLandingView", () => {
 
     expect(screen.getByText("Ajaia Docs")).toBeTruthy();
     expect(screen.getByText("Alice Chen")).toBeTruthy();
-    expect(screen.getByText("alice@ajaia.demo")).toBeTruthy();
+    expect(screen.getByText("alice@riselikesun.com")).toBeTruthy();
     expect(screen.getByText("Workspace Ready")).toBeTruthy();
     expect(screen.getByText("Authenticated landing page")).toBeTruthy();
     expect(screen.getByText("Verified")).toBeTruthy();

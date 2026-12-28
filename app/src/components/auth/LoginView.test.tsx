@@ -10,7 +10,7 @@ describe("LoginView", () => {
         onTabChange={() => {}}
         nameValue=""
         onNameChange={() => {}}
-        emailValue="alice@ajaia.demo"
+        emailValue="alice@riselikesun.com"
         onEmailChange={() => {}}
         passwordValue="password123"
         onPasswordChange={() => {}}
@@ -60,7 +60,7 @@ describe("LoginView", () => {
         onTabChange={onTabChange}
         nameValue="Alice"
         onNameChange={onNameChange}
-        emailValue="alice@ajaia.demo"
+        emailValue="alice@riselikesun.com"
         onEmailChange={onEmailChange}
         passwordValue="123"
         onPasswordChange={onPasswordChange}
@@ -79,9 +79,9 @@ describe("LoginView", () => {
     expect(onNameChange).toHaveBeenCalledWith("Alice Chen");
 
     fireEvent.change(screen.getByLabelText(/Email/), {
-      target: { value: "bob@ajaia.demo" },
+      target: { value: "bob@riselikesun.com" },
     });
-    expect(onEmailChange).toHaveBeenCalledWith("bob@ajaia.demo");
+    expect(onEmailChange).toHaveBeenCalledWith("bob@riselikesun.com");
 
     fireEvent.change(screen.getByLabelText(/^Password/), {
       target: { value: "password123" },

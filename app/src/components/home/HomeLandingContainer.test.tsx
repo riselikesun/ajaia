@@ -30,7 +30,7 @@ describe("HomeLandingContainer", () => {
         user={{
           id: "user_alice",
           name: "Alice Chen",
-          email: "alice@ajaia.demo",
+          email: "alice@riselikesun.com",
         }}
       />
     );
@@ -59,7 +59,7 @@ describe("HomeLandingContainer", () => {
         user={{
           id: "user_alice",
           name: "Alice Chen",
-          email: "alice@ajaia.demo",
+          email: "alice@riselikesun.com",
         }}
       />
     );

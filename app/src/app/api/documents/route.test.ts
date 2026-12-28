@@ -26,7 +26,7 @@ describe("GET & POST /api/documents", () => {
   });
 
   it("lists owned vs shared documents and creates new documents", async () => {
-    await loginAsSeededUser("bob@ajaia.demo");
+    await loginAsSeededUser("bob@riselikesun.com");
 
     const listRes = await GET();
     expect(listRes.status).toBe(200);

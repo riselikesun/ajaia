@@ -16,7 +16,7 @@ describe("POST /api/auth/login", () => {
   it("logs in a seeded user, returns narrow DTO, and sets JWT session cookie", async () => {
     const res = await POST(
       jsonRequest("http://localhost/api/auth/login", "POST", {
-        email: "ALICE@ajaia.demo",
+        email: "ALICE@riselikesun.com",
         password: "password123",
       })
     );
@@ -26,7 +26,7 @@ describe("POST /api/auth/login", () => {
     expect(json.user).toEqual({
       id: "user_alice",
       name: "Alice Chen",
-      email: "alice@ajaia.demo",
+      email: "alice@riselikesun.com",
     });
     expect("passwordHash" in json.user).toBe(false);
 
@@ -38,7 +38,7 @@ describe("POST /api/auth/login", () => {
   it("rejects wrong passwords with 401 and invalid input with 400", async () => {
     const badPass = await POST(
       jsonRequest("http://localhost/api/auth/login", "POST", {
-        email: "alice@ajaia.demo",
+        email: "alice@riselikesun.com",
         password: "wrong-password",
       })
     );

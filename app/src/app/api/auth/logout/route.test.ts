@@ -15,7 +15,7 @@ describe("POST /api/auth/logout", () => {
   });
 
   it("clears the session cookie and invalidates subsequent /me checks", async () => {
-    await loginAsSeededUser("alice@ajaia.demo");
+    await loginAsSeededUser("alice@riselikesun.com");
     expect(getTestCookie(SESSION_COOKIE_NAME)).toBeTruthy();
 
     const res = await POST();

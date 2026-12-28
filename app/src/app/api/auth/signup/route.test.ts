@@ -17,7 +17,7 @@ describe("POST /api/auth/signup", () => {
     const res = await POST(
       jsonRequest("http://localhost/api/auth/signup", "POST", {
         name: "Dave Singh",
-        email: "dave@ajaia.demo",
+        email: "dave@riselikesun.com",
         password: "password123",
       })
     );
@@ -25,7 +25,7 @@ describe("POST /api/auth/signup", () => {
     expect(res.status).toBe(201);
     const json = await res.json();
     expect(json.user.name).toBe("Dave Singh");
-    expect(json.user.email).toBe("dave@ajaia.demo");
+    expect(json.user.email).toBe("dave@riselikesun.com");
     expect(json.user.id).toBeTruthy();
     expect(getTestCookie(SESSION_COOKIE_NAME)).toBeTruthy();
   });
@@ -34,7 +34,7 @@ describe("POST /api/auth/signup", () => {
     const dup = await POST(
       jsonRequest("http://localhost/api/auth/signup", "POST", {
         name: "Alice Duplicate",
-        email: "alice@ajaia.demo",
+        email: "alice@riselikesun.com",
         password: "password123",
       })
     );
@@ -43,7 +43,7 @@ describe("POST /api/auth/signup", () => {
     const shortPass = await POST(
       jsonRequest("http://localhost/api/auth/signup", "POST", {
         name: "Dave",
-        email: "dave2@ajaia.demo",
+        email: "dave2@riselikesun.com",
         password: "123",
       })
     );

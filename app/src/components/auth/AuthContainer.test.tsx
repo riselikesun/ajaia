@@ -47,7 +47,7 @@ describe("AuthContainer", () => {
             user: {
               id: "user_alice",
               name: "Alice Chen",
-              email: "alice@ajaia.demo",
+              email: "alice@riselikesun.com",
             },
           }),
           { status: 200, headers: { "content-type": "application/json" } }
@@ -58,7 +58,7 @@ describe("AuthContainer", () => {
     render(<AuthContainer />);
 
     fireEvent.change(screen.getByLabelText(/Email/), {
-      target: { value: "alice@ajaia.demo" },
+      target: { value: "alice@riselikesun.com" },
     });
     fireEvent.change(screen.getByLabelText(/^Password/), {
       target: { value: "wrongpass" },
@@ -85,7 +85,7 @@ describe("AuthContainer", () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(
       new Response(
         JSON.stringify({
-          user: { id: "user_new", name: "Dave", email: "dave@ajaia.demo" },
+          user: { id: "user_new", name: "Dave", email: "dave@riselikesun.com" },
         }),
         { status: 201, headers: { "content-type": "application/json" } }
       )
@@ -99,7 +99,7 @@ describe("AuthContainer", () => {
       target: { value: "Dave" },
     });
     fireEvent.change(screen.getByLabelText(/Email/), {
-      target: { value: "dave@ajaia.demo" },
+      target: { value: "dave@riselikesun.com" },
     });
     fireEvent.change(screen.getByLabelText(/^Password/), {
       target: { value: "password123" },

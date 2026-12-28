@@ -18,7 +18,7 @@ describe("DELETE /api/documents/[id]/shares/[userId]", () => {
 
   it("blocks non-owners and revokes collaborator access when called by owner", async () => {
     // Bob cannot revoke shares on Alice's doc
-    await loginAsSeededUser("bob@ajaia.demo");
+    await loginAsSeededUser("bob@riselikesun.com");
     expect(
       (
         await DELETE(
@@ -29,7 +29,7 @@ describe("DELETE /api/documents/[id]/shares/[userId]", () => {
     ).toBe(403);
 
     // Owner Alice revokes Bob
-    await loginAsSeededUser("alice@ajaia.demo");
+    await loginAsSeededUser("alice@riselikesun.com");
     const revokeRes = await DELETE(
       new Request("http://localhost", { method: "DELETE" }),
       shareCtx("doc_launch_brief", "user_bob")
@@ -37,7 +37,7 @@ describe("DELETE /api/documents/[id]/shares/[userId]", () => {
     expect(revokeRes.status).toBe(200);
 
     // Bob now receives 403
-    await loginAsSeededUser("bob@ajaia.demo");
+    await loginAsSeededUser("bob@riselikesun.com");
     const bobGetAfter = await getDocument(new Request("http://localhost"), {
       params: Promise.resolve({ id: "doc_launch_brief" }),
     });
