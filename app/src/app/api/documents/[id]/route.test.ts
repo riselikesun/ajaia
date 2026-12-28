@@ -57,16 +57,24 @@ describe("GET, PATCH, DELETE /api/documents/[id]", () => {
     );
     expect(badPatch.status).toBe(400);
 
-    const bobPatch = await PATCH(
+    // Bob cannot rename the document title (owner-only), but can update body content
+    const bobTitlePatch = await PATCH(
       jsonRequest("http://localhost", "PATCH", {
         title: "Q3 Brief (Edited)",
+      }),
+      ctx("doc_launch_brief")
+    );
+    expect(bobTitlePatch.status).toBe(403);
+
+    const bobPatch = await PATCH(
+      jsonRequest("http://localhost", "PATCH", {
         contentHtml: "<p>Edited by Bob</p><script>bad()</script>",
       }),
       ctx("doc_launch_brief")
     );
     expect(bobPatch.status).toBe(200);
     const patched = await bobPatch.json();
-    expect(patched.document.title).toBe("Q3 Brief (Edited)");
+    expect(patched.document.title).toBe("Q3 Product Launch Brief");
     expect(patched.document.contentHtml).toBe("<p>Edited by Bob</p>");
 
     const bobDelete = await DELETE(
@@ -75,8 +83,18 @@ describe("GET, PATCH, DELETE /api/documents/[id]", () => {
     );
     expect(bobDelete.status).toBe(403);
 
-    // Alice is owner -> can DELETE
+    // Alice is owner -> can rename title and DELETE
     await loginAsSeededUser("alice@riselikesun.com");
+    const aliceTitlePatch = await PATCH(
+      jsonRequest("http://localhost", "PATCH", {
+        title: "Q3 Brief (Owner Renamed)",
+      }),
+      ctx("doc_launch_brief")
+    );
+    expect(aliceTitlePatch.status).toBe(200);
+    expect((await aliceTitlePatch.json()).document.title).toBe(
+      "Q3 Brief (Owner Renamed)"
+    );
     const aliceDelete = await DELETE(
       new Request("http://localhost", { method: "DELETE" }),
       ctx("doc_launch_brief")
