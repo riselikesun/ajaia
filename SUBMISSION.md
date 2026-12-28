@@ -6,21 +6,21 @@
 ---
 
 ## 1. Quick-Access Links
-- **Live Deployment URL:** `[PENDING: add live deployed URL]`
+- **Live Deployment URL:** `[PENDING: add live deployed Vercel URL]`
 - **Google Drive Deliverables Folder:** `[PENDING: add shared Drive folder link]`
-- **Walkthrough Video (3–5 min):** `[PENDING: add unlisted Loom / YouTube URL]`
-- **Source Repository (Optional):** `[PENDING: add GitHub repo URL if applicable]`
+- **Walkthrough Video (3–5 min):** `[PENDING: add unlisted YouTube / Google Drive video URL]`
+- **GitHub Repository:** `https://github.com/riselikesun/ajaia`
 
 ---
 
 ## 2. Reviewer Test Accounts (Sharing Verification)
-No registration or email verification required. Use the in-app **Demo User Switcher** (top bar) to switch identities and verify ownership vs. shared-document workflows:
+Sign in directly on `/login` using any pre-seeded account below (or create a new account via the **Create account** tab):
 
-| Account | Name | Email | Suggested Reviewer Flow |
-| :--- | :--- | :--- | :--- |
-| **User 1 (Owner)** | Alice Chen | `alice@ajaia.demo` | Create/edit docs, import `.txt`/`.md`, share a doc with Bob |
-| **User 2 (Collaborator)** | Bob Patel | `bob@ajaia.demo` | Verify shared doc appears under **Shared with me**, open & edit |
-| **User 3 (Unauthorized Check)** | Carol Kim | `carol@ajaia.demo` | Verify unshared docs are hidden and direct URL/API access is denied (`403`) |
+| Account | Name | Email | Password | Suggested Reviewer Flow |
+| :--- | :--- | :--- | :--- | :--- |
+| **User 1 (Owner)** | Alice Chen | `alice@riselikesun.com` | `password123` | Create/edit docs, import `.txt`/`.md`, share a doc with Bob |
+| **User 2 (Collaborator)** | Bob Patel | `bob@riselikesun.com` | `password123` | Verify shared doc appears under **Shared with me**, open & edit |
+| **User 3 (Unauthorized Check)** | Carol Kim | `carol@riselikesun.com` | `password123` | Verify unshared docs are hidden and direct URL/API access is denied (`403`) |
 
 ---
 
@@ -29,21 +29,29 @@ No registration or email verification required. Use the in-app **Demo User Switc
 
 | Item | Format | Purpose | Status |
 | :--- | :--- | :--- | :--- |
-| **Source Code (`src/`, `package.json`, tests)** | Code folder / archive | Full-stack Next.js app, API routes, DB schema/seed, automated tests (excludes `node_modules` / `.env`) | `[ ] Pending build` |
-| **`README.md`** | Markdown | Local setup & run steps, environment variables, supported upload formats (`.txt`, `.md`), test instructions | `[ ] Pending` |
-| **`ARCHITECTURE.md`** | Markdown | Prioritization rationale, 3-table schema, technical tradeoffs, and scaling roadmap | `[x] Drafted` |
-| **`AI_WORKFLOW.md`** | Markdown | AI tools used, material speedups, AI outputs rejected/edited, and verification approach | `[x] Drafted` |
-| **`SUBMISSION.md`** | Markdown | This manifest, live URL, test accounts, and working/incomplete/next-steps summary | `[x] Drafted` |
-| **`WALKTHROUGH_URL.txt`** | Plain text | Direct URL to the 3–5 minute walkthrough video | `[ ] Pending` |
-| **`screenshots/`** | PNG / GIF | Visual walkthrough of Dashboard, Rich-Text Editor, File Import, and Sharing modal | `[ ] Pending` |
+| **Source Code (`app/src/`, `package.json`, tests)** | Code folder / archive | Full-stack Next.js 16 app, API routes, DB schema/seed, automated tests (excludes `node_modules` / `.env*` / `local.db*`) | `[ ] In progress (Backend & Auth complete; Dashboard/Editor UI pending)` |
+| **`README.md`** | Markdown | Local setup & run steps, environment variables, supported upload formats (`.txt`, `.md`), test instructions | `[x] Drafted (sync final URLs/test counts at end)` |
+| **`ARCHITECTURE.md`** | Markdown | Prioritization rationale, 3-table schema, DAL/JWT security, technical tradeoffs, and scaling roadmap | `[x] Drafted` |
+| **`AI_WORKFLOW.md`** | Markdown | AI tools used, material speedups, AI outputs rejected/edited, and verification approach | `[x] Drafted (update after Dashboard/Editor/Deploy)` |
+| **`SUBMISSION.md`** | Markdown | This manifest, live URL, test accounts, and working/incomplete/next-steps summary | `[x] Drafted (update final URLs & test counts at end)` |
+| **`WALKTHROUGH_URL.txt`** | Plain text | Direct URL to the 3–5 minute walkthrough video | `[ ] Pending recording` |
+| **`screenshots/`** | PNG / GIF | Visual walkthrough of Login, Dashboard, Rich-Text Editor, File Import, and Sharing modal | `[ ] Pending final UI` |
 
 ---
 
 ## 4. How to Run Locally
-Full details are in `README.md`. Quick summary:
+Full details are in `README.md`. Verified commands:
 
 ```bash
-# [PENDING: replace with exact verified install, db setup, test, and dev commands after scaffolding]
+cd app
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Run tests, lint, and typecheck inside `app/`:
+```bash
+npm test && npm run lint && npx tsc --noEmit
 ```
 
 **Supported File Upload Types:** `.txt` and `.md` (max 1 MB per file), enforced client- and server-side.
@@ -53,17 +61,16 @@ Full details are in `README.md`. Quick summary:
 ## 5. Implementation Status & Roadmap
 
 ### What Is Working
-*(Verify and populate after local tests & live deployment smoke test pass.)*
-- `[ ]` Document creation, inline renaming, deletion (owner-only), and reopen after refresh
-- `[ ]` Rich-text formatting (`Bold`, `Italic`, `Underline`, `H1`/`H2`/`Body`, `Bulleted list`, `Numbered list`) with persistent save
-- `[ ]` File import (`.txt`, `.md` → sanitized editable document) with extension/size validation
-- `[ ]` Seeded user switcher, owner vs. shared access control, and visible **My Documents** / **Shared with me** separation
-- `[ ]` Automated test suite (`[PENDING: exact command & pass count]`)
-- `[ ]` Live deployment verified end-to-end
+- `[x]` **Authentication & Session Persistence:** `/login` (Sign in + Create account), `scrypt` password hashing, stateless `jose` HS256 JWT in `HttpOnly` cookie, Next.js DAL + narrow DTOs, `/login` state reset on sign-out (verified in browser on `http://localhost:3000`).
+- `[x]` **Backend APIs & Persistence:** Drizzle + `@libsql/client` schema + idempotent startup seed + all 9 API routes (`/api/auth/*`, `/api/documents`, `/api/documents/import`, `/api/documents/[id]`, `/api/documents/[id]/shares*`) with Zod validation, HTML XSS sanitization, and owner vs. collaborator ACLs.
+- `[x]` **Automated Test Suite:** `npm test` (`vitest run`) — **30 test files / 65 tests passing** (UI components, auth/DAL/sanitization/importer libs, SQLite `:memory:` repo ACL integration, and all 9 API route handlers).
+- `[ ]` **Dashboard UI (`/`) & File Import UI:** `[PENDING: wire DashboardClient/View & Container]`
+- `[ ]` **Rich-Text Editor UI (`/docs/[id]`) & Share Modal UI:** `[PENDING: wire Tiptap Editor & ShareModal]`
+- `[ ]` **Live Deployment (Turso + Vercel):** `[PENDING: deploy & smoke-test live URL]`
 
 ### What Is Incomplete / Intentionally Deferred
 - **Real-time collaborative cursors & OT/CRDT sync:** Deferred to avoid distributed-state complexity within the 4-hour box; persistence relies on debounced auto-save + explicit Save.
-- **Full authentication (OAuth / email signup / password reset):** Replaced with seeded demo accounts and signed HTTP-only cookie sessions for zero-friction reviewer testing.
+- **Enterprise auth / IAM (OAuth / password reset):** Replaced with standard `/login` + `/signup` and pre-seeded reviewer credentials for zero-friction evaluation.
 - **Enterprise document features:** Tables, embedded images, comments/suggestions, and page-break pagination are out of scope for MVP.
 - **Stretch items (`.docx` import, `Viewer`/`Editor` roles, `.md` export):** `[PENDING: mark whether completed or deferred]`
 

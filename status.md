@@ -1,33 +1,33 @@
 # Ajaia Assessment — Full Stack Product Engineer (Collaborative Document Editor)
 
 **Candidate:** Suraj Sharma (`suraj@riselikesun.com`)  
-**Scope Strategy:** Strict Minimum Viable Product first (within the 4–6 hour timebox), expanding to prioritized stretch items only after core end-to-end persistence, tests, and deployment are verified.
+**Scope Strategy:** Vertical-slice MVP (pure UI components → verified backend/APIs → frontend business containers), expanding to prioritized stretch items only after core end-to-end persistence, tests, and deployment are verified.
 
 ---
 
 ## 1. Executive Summary & Submission Links
 - **Goal:** Build and deploy a lightweight, Google Docs–inspired collaborative document editor demonstrating sound product judgment, full-stack execution, file handling, sharing access logic, and disciplined AI-assisted engineering.
-- **Core Stack:** Next.js (App Router, TypeScript) + Tailwind CSS + Tiptap Rich-Text Editor + Zod + Vitest + `[PENDING: DB choice — Neon/Supabase Postgres or Turso]`
+- **Core Stack:** Next.js 16 (App Router, TypeScript) + Tailwind CSS v4 + shadcn/ui + Tiptap Rich-Text Editor + Drizzle ORM + `@libsql/client` (SQLite locally / Turso in prod) + `jose` HS256 JWT + Zod + Vitest
 - **Links:**
   - **Live Demo URL:** `[PENDING: Live deployment URL]`
   - **Google Drive Deliverables Folder:** `[PENDING: Public Drive link — source code, docs, screenshots, video URL]`
-  - **Walkthrough Video (3–5 min):** `[PENDING: Loom / YouTube unlisted URL]`
-  - **GitHub Repo (if applicable):** `[PENDING: Repo URL]`
+  - **Walkthrough Video (3–5 min):** `[PENDING: Unlisted YouTube / Google Drive URL]`
+  - **GitHub Repo:** `https://github.com/riselikesun/ajaia`
 
-### Reviewer Test Accounts (Seeded Demo Users)
-No signup required — use the in-app **Demo User Switcher** in the header (or sign-in selector) to verify ownership and sharing across users:
-- **Owner / User 1:** `alice@ajaia.demo` (Alice Chen)
-- **Collaborator / User 2:** `bob@ajaia.demo` (Bob Patel)
-- **Third User (Non-shared Negative Test):** `carol@ajaia.demo` (Carol Kim)
+### Reviewer Test Accounts (Seeded Accounts on `/login`)
+Sign in at `/login` (or create a new account under **Create account**) to verify ownership and sharing flows:
+- **Owner / User 1:** `alice@riselikesun.com` (Alice Chen) — password: `password123`
+- **Collaborator / User 2:** `bob@riselikesun.com` (Bob Patel) — password: `password123`
+- **Third User (Non-shared Negative Test):** `carol@riselikesun.com` (Carol Kim) — password: `password123`
 
 ---
 
 ## 2. Assumptions, Prioritization & Scope Tradeoffs
 
 ### Explicit Assumptions
-- **Lightweight Auth over Full IAM:** Assumed seeded accounts + signed HTTP-only cookie session (with a 1-click user switcher) is preferable to full OAuth/email verification so reviewers can test multi-user sharing immediately with zero setup or cost.
+- **Standard Lightweight Auth over Full IAM:** Implemented standard `/login` + `/signup` with `scrypt` passwords, stateless HS256 JWT cookies, and pre-seeded credentials (avoiding artificial demo-switcher UI while keeping reviewer verification effortless).
 - **Structured Persistence over Real-Time Co-Editing:** Assumed reliable server persistence (debounced auto-save + explicit Save) is higher value within 4 hours than fragile WebSocket/CRDT cursor syncing.
-- **Focused File Import:** Assumed converting uploaded text/Markdown documents directly into editable rich-text docs is the most product-relevant file workflow for a document editor.
+- **Focused File Import:** Assumed converting uploaded `.txt` / `.md` documents directly into sanitized editable rich-text docs is the most product-relevant file workflow for a document editor.
 
 ### Scope Tradeoffs (Strict MVP vs. Deferred)
 | Included (Strict MVP) | Intentionally Deferred | Rationale |
@@ -43,48 +43,50 @@ No signup required — use the in-app **Demo User Switcher** in the header (or s
 ## 3. Architecture & Key Decisions
 
 ### High-Level Data Model (3 Tables)
-- `users`: `id`, `name`, `email`
+- `users`: `id`, `name`, `email`, `password_hash`, `created_at`
 - `documents`: `id`, `title`, `content_html`, `owner_id`, `created_at`, `updated_at`
-- `document_shares`: `document_id`, `user_id`, `created_at` (unique `(document_id, user_id)`)
+- `document_shares`: `id`, `document_id`, `user_id`, `created_at` (unique `(document_id, user_id)`)
 
 ### Key Technical Decisions
 | Area | Alternatives Considered | Chosen & Why | Tradeoff & Upgrade Path |
 | :--- | :--- | :--- | :--- |
-| **Rich-Text Editor** | Raw `contentEditable` vs. Tiptap vs. Quill | **Tiptap** — clean ProseMirror schema, reliable shortcuts, predictable HTML/JSON output | Larger bundle than raw `textarea`; easy to add extensions (tables, mentions) later |
-| **App & API** | Separate React SPA + Express vs. Next.js App Router | **Next.js App Router** — single repo, typed Route Handlers, single deployment | Tighter coupling to Next.js runtime; API routes remain clean JSON endpoints |
-| **Persistence** | Local file JSON / local SQLite vs. hosted DB (`Postgres`/`Turso`) | **`[PENDING: final DB]`** — ensures writes survive serverless cold starts and page refreshes | Requires 1 `DATABASE_URL` env var; local setup stays lightweight |
-| **File Import** | Client-only FileReader vs. Server-validated upload (`Zod` + HTML sanitization) | **Server-validated `.txt`/`.md` parsing + sanitization** — prevents malformed payloads & XSS | Limited to `.txt`/`.md` in MVP; `.docx` (`mammoth`) drops cleanly into the same parser |
-| **Auth / Sharing** | NextAuth/OAuth vs. Seeded users + signed cookie switcher | **Seeded users + signed cookie** — zero external provider friction for reviewers | Not production auth; swap session lookup for Clerk/Auth.js without touching doc ACLs |
+| **Rich-Text Editor** | Raw `contentEditable` vs. Tiptap vs. Quill | **Tiptap** — clean ProseMirror schema, reliable shortcuts, predictable HTML output | Larger bundle than raw `textarea`; extensible later (tables, mentions) |
+| **App & Frontend Architecture** | Mixed UI/logic components vs. Pure UI Views + Containers | **shadcn/ui + `common/` Pure UI Views + Zero-UI Containers** — improves reusability and unit testability | Slightly more files; zero UI logic leaks into containers |
+| **Persistence** | Ephemeral local SQLite vs. hosted Postgres vs. libSQL | **Drizzle ORM + `@libsql/client`** (`file:./local.db` locally → **Turso** on Vercel) | Zero DB setup for local reviewers while persisting across serverless cold starts |
+| **File Import** | Client-only FileReader vs. Server-validated upload (`Zod` + `sanitize-html`) | **Server-validated `.txt`/`.md` parsing + sanitization** — prevents malformed payloads & XSS | Limited to `.txt`/`.md` in MVP; `.docx` (`mammoth`) drops cleanly into `importer.ts` |
+| **Auth / Authorization** | `layout.tsx`/`proxy.ts` alone vs. Next.js DAL + stateless JWT | **`jose` HS256 JWT (`HttpOnly` cookie) + per-page `requirePageUser()` DAL + narrow DTOs** | Cookie logout doesn't revoke other-device JWTs; swap/add session table if needed |
 
 ---
 
 ## 4. Implementation Status & Deliverables
 
 ### Working vs. Incomplete / Next Steps
-- **What is Working:** `[PENDING: verify exact shipped capabilities after build & deploy]`
-- **What is Incomplete / Intentionally Cut:** `[PENDING: list any unbuilt stretch items or known edge limits]`
-- **What I Would Build Next (2–4 Hours):**
-  1. Role-based sharing (`Viewer` vs `Editor` permissions) + shareable link tokens (if not included in final MVP).
-  2. Document version snapshots + diff/restore.
+- **What is Working:**
+  - Complete Backend + Persistence + Auth Layer (`schema.ts`, idempotent `seed.ts`, `session.ts`, `dal.ts`, `documents-repo.ts`, `importer.ts`, `sanitize.ts`, and all 9 `/api/*` routes).
+  - Feature 1 Frontend (`/login` Sign in / Create account, protected `/`, Sign out + state reset) verified end-to-end in browser.
+  - Automated Vitest Suite: **30 files / 65 tests passing**.
+- **What is Currently Pending (In Progress):**
+  - Dashboard UI + Container (`/`), Rich-Text Editor UI + Container (`/docs/[id]`), Share Modal UI + Container, File Import UI, and live Vercel + Turso deployment.
+- **What I Would Build Next (2–4 Hours Post-MVP):**
+  1. Role-based sharing (`Viewer` vs `Editor` permissions) + shareable link tokens.
+  2. `.docx` import (`mammoth`) + Markdown/PDF export and version snapshots.
   3. Real-time presence & collaborative cursors via Yjs + WebSocket/Hocuspocus.
-  4. Optimistic concurrency control (`updated_at` / version check) to surface edit conflicts between two collaborators.
-
-### Core Capabilities Summary
-- **Document Editing (`/docs/[id]`):** `[PENDING: summarize verified behavior]`
-- **File Upload (`/api/documents/import`):** `[PENDING: summarize supported formats, size cap, error UX]`
-- **Sharing & Access Control (`/api/documents/[id]/shares`):** `[PENDING: summarize owner vs collaborator enforcement]`
+  4. Optimistic concurrency control (`updated_at` / version check) to surface edit conflicts between collaborators.
 
 ### How to Run Locally
 ```bash
-# [PENDING: replace with exact verified commands and env setup]
+cd app
+npm install
+cp .env.example .env.local
+npm run dev
 ```
 
 ### Deliverables Included in Google Drive Folder
-- [ ] Source code (`README.md`, app code, tests — excluding `node_modules` / `.env`)
-- [ ] `README.md` (local setup, seeded test users, supported file formats, live URL)
-- [ ] `ARCHITECTURE.md` (priorities, schema, tradeoffs, next 2–4 hour roadmap)
-- [ ] `AI_WORKFLOW.md` (AI tooling, speedups, human overrides, verification rigor)
-- [ ] `SUBMISSION.md` (deliverables manifest & reviewer quick-start)
+- [ ] Source code (`app/src/`, configs, tests — excluding `node_modules` / `.env*` / `local.db*`)
+- [x] `README.md` (local setup, seeded test users, supported file formats)
+- [x] `ARCHITECTURE.md` (priorities, schema, tradeoffs, next 2–4 hour roadmap)
+- [x] `AI_WORKFLOW.md` (AI tooling, speedups, human overrides, verification rigor)
+- [x] `SUBMISSION.md` (deliverables manifest & reviewer quick-start)
 - [ ] `WALKTHROUGH_URL.txt` (3–5 min video link)
 - [ ] Screenshots / demo visual (`screenshots/`)
 
@@ -93,31 +95,30 @@ No signup required — use the in-app **Demo User Switcher** in the header (or s
 ## 5. AI-Native Workflow Note
 
 ### Tools Used & Where AI Materially Sped Up Work
-- **Tools:** `[PENDING: list exact AI tools used during implementation]`
+- **Tools:** Antigravity (AI Coding Agent) + Browser Subagent (Chrome DevTools E2E verification) + Vitest.
 - **High-Leverage Speedups:**
-  1. **Scope & Edge-Case Planning:** Decomposed the open-ended Google Docs prompt into a strict MVP vs. deferred backlog, identifying persistence and authz traps before writing code.
-  2. **Boilerplate & Schema Scaffolding:** `[PENDING: fill with actual scaffolded modules]`
-  3. **Test & Error-State Coverage:** `[PENDING: fill with actual test/validation generation]`
+  1. **Next.js 16 Docs & Auth Alignment:** Checked local `cacheComponents` & `authentication.md` docs before coding, aligning on stateless `jose` JWT + `dal.ts` + `<Suspense>` boundaries.
+  2. **Backend + 65-Test Suite:** Scaffolded Drizzle schema, seed, repository ACLs, `.txt`/`.md` importer, 9 API routes, and 30 colocated test files in clean verified batches.
 
 ### What AI Output I Changed or Rejected (Human Judgment)
 | Area | What AI Initially Proposed | Gap / Issue Caught | Decision / Fix Applied |
 | :--- | :--- | :--- | :--- |
-| **Scope Control** | Broad initial scope (`.docx` + `Viewer`/`Editor` roles + `.md` export + dashboard search upfront) | Risked spending 4 hours half-building features before achieving a live, tested deploy | Rejected premature feature breadth; locked a strict minimum viable spec first and moved extras behind a post-deploy gate |
-| **Build Override 1** | `[PENDING: log real code/architecture edit made during build]` | `[PENDING]` | `[PENDING]` |
-| **Build Override 2** | `[PENDING: log real bug/UX/security fix caught during review]` | `[PENDING]` | `[PENDING]` |
-
-### How Correctness, UX Quality, and Reliability Were Verified
-- **Automated Checks:** `[PENDING: unit/API tests]`
-- **Manual & Browser QA:** `[PENDING: end-to-end checks on local + live URL]`
+| **Scope Discipline** | Broad initial scope (`.docx` + `Viewer`/`Editor` roles + `.md` export + search upfront) | Risked half-building features before achieving a live, tested deploy | Locked a strict MVP first (`.txt`/`.md` only, binary sharing) and gated extras behind a post-deploy backlog |
+| **Auth UX & JWT Standard** | In-app Demo User Switcher widget + custom 2-part HMAC token | Added non-product demo chrome and non-standard token format | Enforced real `/login` + `/signup` + **Sign out**, standard `jose` HS256 JWTs, and Next.js DAL + narrow DTOs (`dal.ts`) |
+| **UI Architecture & `shadcn/ui`** | Hand-rolled primitives, generic form layouts inside containers, and domain-named UI props | Wasted time reimplementing primitives and coupled UI to business logic | Switched base primitives to `shadcn/ui`, built pure UI views first (`disableButton`, zero business logic), and kept containers free of UI JSX |
+| **Testing & Guardrails** | 8 Vitest packages (causing `@babel/core` peer conflict), central `__tests__/`, and unapproved early edits | Dependency bloat/conflict, weaker test locality, and premature scope drift | Trimmed to 4 Vitest deps, enforced colocated `.test.tsx`/`.test.ts` files, and enforced strict plan-before-code checkpoints |
+| **Next.js 16 `<Activity>` & Form Bugs** | `<form>` without `noValidate` + un-reset login state | Vitest caught HTML5 validation hiding Zod errors; browser QA caught `<Activity>` retaining inputs after Sign out | Added `noValidate` to `TabbedFormCard` + explicit reset in `AuthContainer` on auth success |
 
 ---
 
 ## 6. Verification & QA Evidence
 - **Automated / Build Checks:**
-  - `[PENDING: test command]` → `[PENDING: exact pass output]`
-  - `[PENDING: build/typecheck command]` → `[PENDING: exact pass output]`
-- **Manual Flows Verified (Local + Live Deployment):**
-  - [ ] **Create, Format, Save & Reopen:** Create doc, apply Bold/Italic/Underline/Heading/Lists, rename title, refresh browser, verify formatting persists.
-  - [ ] **File Import Validation:** Upload valid `.txt` and `.md` (creates editable doc); upload unsupported file type or oversized file (shows clear validation error without crashing).
-  - [ ] **Sharing & Access Control:** Alice shares doc with Bob → Bob sees it under **Shared with me** and can open/edit → Carol does not see it and receives `403` on direct URL/API access; Bob cannot delete Alice's doc.
-  - [ ] **Error & Empty States:** Empty document list, invalid document ID (`404`), and failed save recovery handled gracefully in UI.
+  - `npm test` (`vitest run`) → **30 passed (30 files), 65 passed (65 tests)**
+  - `npm run lint` (`eslint`) → **passed (0 errors)**
+  - `npx tsc --noEmit` → **passed (0 errors)**
+- **Manual Flows Verified:**
+  - [x] **Login, Signup, Sign out & Session Persistence (Local):** Verified on `http://localhost:3000` (unauthenticated `/` → `/login`, `401` invalid login banner, `alice@riselikesun.com` sign-in, refresh persistence, signup + sign-out state reset).
+  - [ ] **Create, Format, Save & Reopen:** `[PENDING: Dashboard & Editor UI]`
+  - [ ] **File Import Validation:** `[PENDING: Dashboard Import UI]`
+  - [ ] **Sharing & Access Control (UI):** `[PENDING: Share Modal UI; API & DB integration tests already verified]`
+  - [ ] **Live Deployment Verification:** `[PENDING: Turso + Vercel]`
