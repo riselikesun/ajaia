@@ -49,4 +49,24 @@ describe("HomeLandingView", () => {
     }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
   });
+
+  it("renders optional error banner and dismiss callback", () => {
+    const onBannerDismiss = vi.fn();
+    render(
+      <HomeLandingView
+        primaryAccountLabel="Alice Chen"
+        headerActionLabel="Sign out"
+        onHeaderActionClick={() => {}}
+        bannerMessage="Could not sign out"
+        onBannerDismiss={onBannerDismiss}
+        panelHeading="Workspace"
+      />
+    );
+
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Could not sign out"
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss banner" }));
+    expect(onBannerDismiss).toHaveBeenCalledTimes(1);
+  });
 });

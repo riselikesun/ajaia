@@ -3,6 +3,7 @@
 import * as React from "react";
 import { FileText } from "lucide-react";
 import { AccountBadgeAction } from "@/components/common/AccountBadgeAction";
+import { AlertBanner } from "@/components/common/AlertBanner";
 import { HeaderBar } from "@/components/common/HeaderBar";
 import { InfoPanel, type InfoPanelItem } from "@/components/common/InfoPanel";
 
@@ -14,6 +15,8 @@ export interface HomeLandingViewProps {
   disableHeaderActionButton?: boolean;
   isHeaderActionLoading?: boolean;
   onHeaderActionClick: () => void;
+  bannerMessage?: string | null;
+  onBannerDismiss?: () => void;
   panelHeading: string;
   panelDescription?: string;
   panelItems?: InfoPanelItem[];
@@ -21,7 +24,7 @@ export interface HomeLandingViewProps {
 
 /**
  * Pure UI landing shell for the authenticated workspace (Feature 1).
- * Composes HeaderBar, AccountBadgeAction, and InfoPanel with zero business logic.
+ * Composes HeaderBar, AccountBadgeAction, AlertBanner, and InfoPanel with zero business logic.
  */
 export function HomeLandingView({
   primaryAccountLabel,
@@ -31,6 +34,8 @@ export function HomeLandingView({
   disableHeaderActionButton = false,
   isHeaderActionLoading = false,
   onHeaderActionClick,
+  bannerMessage,
+  onBannerDismiss,
   panelHeading,
   panelDescription,
   panelItems,
@@ -54,7 +59,14 @@ export function HomeLandingView({
         }
       />
 
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <main className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-10 sm:px-6">
+        {bannerMessage && (
+          <AlertBanner
+            variant="error"
+            message={bannerMessage}
+            onDismiss={onBannerDismiss}
+          />
+        )}
         <InfoPanel
           heading={panelHeading}
           description={panelDescription}
