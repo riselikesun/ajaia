@@ -2,7 +2,7 @@
 
 **Candidate:** Suraj Sharma (`suraj@riselikesun.com`)  
 **Repository:** https://github.com/riselikesun/ajaia  
-**Live Demo URL:** `[PENDING: add deployed Vercel URL]`
+**Live Demo URL:** https://app-sandy-tau-37.vercel.app
 
 A lightweight, Google Docs–inspired collaborative document editor built with **Next.js 16 (App Router, TypeScript)**, **Tailwind CSS + shadcn/ui**, **Drizzle ORM + libSQL/Turso**, **Stateless HS256 JWT (`jose`)**, and **Vitest**.
 
