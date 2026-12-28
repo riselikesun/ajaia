@@ -29,7 +29,7 @@ Sign in directly on `/login` using any pre-seeded account below (or create a new
 
 | Item | Format | Purpose | Status |
 | :--- | :--- | :--- | :--- |
-| **Source Code (`app/src/`, `package.json`, tests)** | Code folder / archive | Full-stack Next.js 16 app, API routes, DB schema/seed, automated tests (excludes `node_modules` / `.env*` / `local.db*`) | `[ ] In progress (Backend & Auth complete; Dashboard/Editor UI pending)` |
+| **Source Code (`app/src/`, `package.json`, tests)** | Code folder / archive | Full-stack Next.js 16 app, API routes, DB schema/seed, automated tests (excludes `node_modules` / `.env*` / `local.db*`) | `[ ] In progress (Backend, Auth & Dashboard UI complete; Editor & Share UI pending)` |
 | **`README.md`** | Markdown | Local setup & run steps, environment variables, supported upload formats (`.txt`, `.md`), test instructions | `[x] Drafted (sync final URLs/test counts at end)` |
 | **`ARCHITECTURE.md`** | Markdown | Prioritization rationale, 3-table schema, DAL/JWT security, technical tradeoffs, and scaling roadmap | `[x] Drafted` |
 | **`AI_WORKFLOW.md`** | Markdown | AI tools used, material speedups, AI outputs rejected/edited, and verification approach | `[x] Drafted (update after Dashboard/Editor/Deploy)` |
@@ -63,8 +63,8 @@ npm test && npm run lint && npx tsc --noEmit
 ### What Is Working
 - `[x]` **Authentication & Session Persistence:** `/login` (Sign in + Create account), `scrypt` password hashing, stateless `jose` HS256 JWT in `HttpOnly` cookie, Next.js DAL + narrow DTOs, `/login` state reset on sign-out (verified in browser on `http://localhost:3000`).
 - `[x]` **Backend APIs & Persistence:** Drizzle + `@libsql/client` schema + idempotent startup seed + all 9 API routes (`/api/auth/*`, `/api/documents`, `/api/documents/import`, `/api/documents/[id]`, `/api/documents/[id]/shares*`) with Zod validation, HTML XSS sanitization, and owner vs. collaborator ACLs.
-- `[x]` **Automated Test Suite:** `npm test` (`vitest run`) — **30 test files / 65 tests passing** (UI components, auth/DAL/sanitization/importer libs, SQLite `:memory:` repo ACL integration, and all 9 API route handlers).
-- `[ ]` **Dashboard UI (`/`) & File Import UI:** `[PENDING: wire DashboardClient/View & Container]`
+- `[x]` **Automated Test Suite:** `npm test` (`vitest run`) — **34 test files / 73 tests passing** (UI components, auth/DAL/sanitization/importer libs, `useAsyncAction` hook, Dashboard container, SQLite `:memory:` repo ACL integration, and all 9 API route handlers).
+- `[x]` **Dashboard UI (`/`) & File Import UI:** **My Documents** vs. **Shared with me** separation, **New document**, **Import (`.txt` / `.md`)** with 1 MB validation, owner-only **Delete**, and empty-state onboarding actions (`DashboardView`, `DashboardContainer`).
 - `[ ]` **Rich-Text Editor UI (`/docs/[id]`) & Share Modal UI:** `[PENDING: wire Tiptap Editor & ShareModal]`
 - `[ ]` **Live Deployment (Turso + Vercel):** `[PENDING: deploy & smoke-test live URL]`
 

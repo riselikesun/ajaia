@@ -1,17 +1,29 @@
 import { Suspense } from "react";
 import { PageLoadingView } from "@/components/common/PageLoadingView";
-import { HomeLandingContainer } from "@/components/home/HomeLandingContainer";
+import { DashboardContainer } from "@/components/dashboard/DashboardContainer";
+import { getDb } from "@/db";
+import { listUserDocuments } from "@/db/documents-repo";
+import { ensureDbReady } from "@/db/seed";
 import { requirePageUser } from "@/lib/dal";
 
-async function AuthenticatedHome() {
+async function AuthenticatedDashboard() {
   const user = await requirePageUser();
-  return <HomeLandingContainer user={user} />;
+  await ensureDbReady();
+  const { owned, shared } = await listUserDocuments(getDb(), user.id);
+
+  return (
+    <DashboardContainer
+      user={user}
+      initialOwned={owned}
+      initialShared={shared}
+    />
+  );
 }
 
 export default function HomePage() {
   return (
     <Suspense fallback={<PageLoadingView message="Loading workspace..." />}>
-      <AuthenticatedHome />
+      <AuthenticatedDashboard />
     </Suspense>
   );
 }
